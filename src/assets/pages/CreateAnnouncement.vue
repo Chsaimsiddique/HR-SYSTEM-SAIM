@@ -22,6 +22,8 @@
 </template>
 
 <script>
+import { createAnnouncement } from '@/services/authService';
+
 export default {
   data() {
     return {
@@ -31,21 +33,30 @@ export default {
     };
   },
   methods: {
-    submitAnnouncement() {
+    async submitAnnouncement() {
       const newAnnouncement = {
         title: this.title,
-        message: this.message,
-        date: new Date().toISOString().slice(0, 10)
+        message: this.message
       };
 
-      this.$emit('announcement-posted', newAnnouncement);
+      try {
+        const { data: created } = await createAnnouncement(newAnnouncement);
 
-      this.title = '';
-      this.message = '';
-      this.showToast = true;
-      setTimeout(() => {
-        this.showToast = false;
-      }, 3000);
+
+        this.$emit('announcement-posted', {
+          ...created,
+          date: new Date().toISOString().slice(0, 10)
+        });
+
+        this.title = '';
+        this.message = '';
+        this.showToast = true;
+        setTimeout(() => {
+          this.showToast = false;
+        }, 3000);
+      } catch (error) {
+        alert('Failed to post announcement');
+      }
     }
   }
 };

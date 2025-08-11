@@ -25,14 +25,14 @@ export default {
       sidebarVisible: true
     };
   },
-  created() {
-    const authUser = JSON.parse(localStorage.getItem('authUser'));
-    //for route gard
-    const emailFromUrl = this.$route.params.email || this.$route.query.email;
-    if (!authUser || !authUser.email || authUser.email !== emailFromUrl) {
-      this.$router.push('/login');
-    }
-  },
+  // created() {
+  //   const authUser = JSON.parse(localStorage.getItem('authUser'));
+  //   //for route gard
+  //   const emailFromUrl = this.$route.params.email || this.$route.query.email;
+  //   if (!authUser || !authUser.email || authUser.email !== emailFromUrl) {
+  //     this.$router.push('/login');
+  //   }
+  // },
   methods: {
     toggleSidebar() {
       this.sidebarVisible = !this.sidebarVisible;

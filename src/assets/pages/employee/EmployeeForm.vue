@@ -1,445 +1,227 @@
 <template>
   <Layout>
-    <template v-slot>
-      <div class="employee-form-container">
-        <h1>Employee Form</h1>
-        <div class="employee-form-content">
-          <form @submit.prevent="handleSubmit" class="employee-form">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="firstName">First Name *</label>
-                <input 
-                  type="text" 
-                  id="firstName" 
-                  v-model="formData.firstName" 
-                  placeholder="Enter first name"
-                  :class="{ 'error': errors.firstName }"
-                >
-                <span v-if="errors.firstName" class="error-message">{{ errors.firstName }}</span>
-              </div>
-              <div class="form-group">
-                <label for="lastName">Last Name *</label>
-                <input 
-                  type="text" 
-                  id="lastName" 
-                  v-model="formData.lastName" 
-                  placeholder="Enter last name"
-                  :class="{ 'error': errors.lastName }"
-                >
-                <span v-if="errors.lastName" class="error-message">{{ errors.lastName }}</span>
-              </div>
-            </div>
-            
-            <div class="form-row">
-              <div class="form-group">
-                <label for="email">Email *</label>
-                <input 
-                  type="email" 
-                  id="email" 
-                  v-model="formData.email" 
-                  placeholder="Enter email address"
-                  :class="{ 'error': errors.email }"
-                >
-                <span v-if="errors.email" class="error-message">{{ errors.email }}</span>
-              </div>
-              <div class="form-group">
-                <label for="phone">Phone</label>
-                <input 
-                  type="tel" 
-                  id="phone" 
-                  v-model="formData.phone" 
-                  placeholder="Enter phone number"
-                >
-              </div>
-            </div>
-            
-            <div class="form-row">
-              <div class="form-group">
-                <label for="position">Position *</label>
-                <select 
-                  id="position" 
-                  v-model="formData.position"
-                  :class="{ 'error': errors.position }"
-                >
-                  <option value="">Select position</option>
-                  <option value="developer">Developer</option>
-                  <option value="designer">Designer</option>
-                  <option value="manager">Manager</option>
-                  <option value="hr">HR</option>
-                </select>
-                <span v-if="errors.position" class="error-message">{{ errors.position }}</span>
-              </div>
-              <div class="form-group">
-                <label for="department">Department *</label>
-                <select 
-                  id="department" 
-                  v-model="formData.department"
-                  :class="{ 'error': errors.department }"
-                >
-                  <option value="">Select department</option>
-                  <option value="it">IT</option>
-                  <option value="hr">Human Resources</option>
-                  <option value="finance">Finance</option>
-                  <option value="marketing">Marketing</option>
-                </select>
-                <span v-if="errors.department" class="error-message">{{ errors.department }}</span>
-              </div>
-            </div>
-            
-            <div class="form-row">
-              <div class="form-group">
-                <label for="startDate">Start Date *</label>
-                <input 
-                  type="date" 
-                  id="startDate" 
-                  v-model="formData.startDate"
-                  :class="{ 'error': errors.startDate }"
-                >
-                <span v-if="errors.startDate" class="error-message">{{ errors.startDate }}</span>
-              </div>
-              <div class="form-group">
-                <label for="salary">Salary *</label>
-                <input 
-                  type="number" 
-                  id="salary" 
-                  v-model="formData.salary" 
-                  placeholder="Enter salary"
-                  :class="{ 'error': errors.salary }"
-                >
-                <span v-if="errors.salary" class="error-message">{{ errors.salary }}</span>
-              </div>
-            </div>
-            
-            <div class="form-group full-width">
-              <label for="address">Address</label>
-              <textarea 
-                id="address" 
-                v-model="formData.address" 
-                placeholder="Enter full address" 
-                rows="3"
-              ></textarea>
-            </div>
-            
-            <div class="form-row">
-              <div class="form-group">
-                <label for="resume">Resume</label>
-                <input 
-                  type="file" 
-                  id="resume" 
-                  @change="handleFileUpload($event, 'resume')"
-                  accept=".pdf,.doc,.docx"
-                >
-                <div v-if="formData.resumePreview" class="file-preview">
-                  <p>Resume: {{ formData.resumePreview }}</p>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="contract">Contract</label>
-                <input 
-                  type="file" 
-                  id="contract" 
-                  @change="handleFileUpload($event, 'contract')"
-                  accept=".pdf,.doc,.docx"
-                >
-                <div v-if="formData.contractPreview" class="file-preview">
-                  <p>Contract: {{ formData.contractPreview }}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div class="form-actions">
-              <button type="submit" class="submit-button" :disabled="isSubmitting">
-                {{ isSubmitting ? 'Saving...' : 'Save Employee' }}
-              </button>
-              <button type="button" class="reset-button" @click="resetForm">Reset</button>
-            </div>
-          </form>
-        </div>
+    <div class="employee-form-container">
+      <div class="form-header">
+        <h1>{{ isEdit ? 'Edit Employee' : 'Add Employee' }}</h1>
+        <p class="subtitle">
+          {{ isEdit ? 'Update employee information' : 'Create a new employee profile' }}
+        </p>
       </div>
-    </template>
+
+      <form @submit.prevent="submit" class="employee-form">
+        <!-- Name -->
+        <div class="form-group">
+          <label>Name</label>
+          <input 
+            v-model="form.name" 
+            class="form-control" 
+            required 
+            placeholder="Enter full name"
+          />
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label>Email</label>
+          <input 
+            v-model="form.email" 
+            type="email" 
+            class="form-control" 
+            required 
+            placeholder="Enter email address"
+          />
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label>Phone</label>
+          <input 
+            v-model="form.phone" 
+            class="form-control" 
+            placeholder="Enter phone number"
+          />
+        </div>
+
+        <!-- Role dropdown -->
+        <div class="form-group">
+          <label>Role</label>
+          <select v-model="form.role" class="form-control" required>
+            <option value="" disabled>Select role</option>
+            <option value="Admin">Admin</option>
+            <option value="Manager">Manager</option>
+            <option value="Employee">Employee</option>
+          </select>
+        </div>
+
+        <!-- Submit button -->
+        <button type="submit" class="submit-btn" v-wave>
+          {{ isEdit ? 'Update Employee' : 'Create Employee' }}
+        </button>
+      </form>
+    </div>
   </Layout>
 </template>
 
 <script>
 import Layout from '@/components/Layout.vue';
-import { mapActions } from 'vuex';
+import axios from 'axios';
+import { updateUser, listUsers } from '@/services/authService';
 
 export default {
-  name: 'EmployeeForm',
-  components: {
-    Layout
-  },
+  components: { Layout },
   data() {
     return {
-      isSubmitting: false,
-      formData: {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        position: '',
-        department: '',
-        startDate: '',
-        salary: '',
-        address: '',
-        resume: null,
-        contract: null,
-        resumePreview: '',
-        contractPreview: ''
-      },
-      errors: {}
+      form: { id: null, name: '', email: '', phone: '', role: '' },
+      isEdit: false,
+    };
+  },
+  async mounted() {
+    const id = this.$route.params.userId;
+    if (id) {
+      this.isEdit = true;
+      const res = await listUsers();
+      // API response is nested: data.data.data
+      const user = res?.data?.data?.data?.find(u => u.id === parseInt(id));
+      if (user) {
+        this.form = { ...user };
+      }
     }
   },
   methods: {
-    ...mapActions('employee', ['addEmployee']),
-    handleFileUpload(event, fileType) {
-      const file = event.target.files[0];
-      if (file) {
-        // Store the file for upload
-        this.formData[fileType] = file;
-        // Create a preview name
-        this.formData[`${fileType}Preview`] = file.name;
+    async submit() {
+      if (this.isEdit) {
+        await updateUser(this.form.id, this.form);
+      } else {
+        // Direct API call to POST /users
+        await axios.post('http://13.61.143.142/api/users', this.form);
       }
+      this.$router.push('/employee/list');
     },
-    validateForm() {
-      this.errors = {};
-      
-      if (!this.formData.firstName) {
-        this.errors.firstName = 'First name is required';
-      }
-      
-      if (!this.formData.lastName) {
-        this.errors.lastName = 'Last name is required';
-      }
-      
-      if (!this.formData.email) {
-        this.errors.email = 'Email is required';
-      } else if (!/\S+@\S+\.\S+/.test(this.formData.email)) {
-        this.errors.email = 'Email is invalid';
-      }
-      
-      if (!this.formData.position) {
-        this.errors.position = 'Position is required';
-      }
-      
-      if (!this.formData.department) {
-        this.errors.department = 'Department is required';
-      }
-      
-      if (!this.formData.startDate) {
-        this.errors.startDate = 'Start date is required';
-      }
-      
-      if (!this.formData.salary) {
-        this.errors.salary = 'Salary is required';
-      }
-      
-      return Object.keys(this.errors).length === 0;
-    },
-    async handleSubmit() {
-      if (!this.validateForm()) {
-        return;
-      }
-      
-      this.isSubmitting = true;
-      
-      try {
-        // Prepare form data for file upload
-        const formData = new FormData();
-        formData.append('firstName', this.formData.firstName);
-        formData.append('lastName', this.formData.lastName);
-        formData.append('email', this.formData.email);
-        formData.append('phone', this.formData.phone);
-        formData.append('position', this.formData.position);
-        formData.append('department', this.formData.department);
-        formData.append('startDate', this.formData.startDate);
-        formData.append('salary', this.formData.salary);
-        formData.append('address', this.formData.address);
-        
-        if (this.formData.resume) {
-          formData.append('resume', this.formData.resume);
-        }
-        
-        if (this.formData.contract) {
-          formData.append('contract', this.formData.contract);
-        }
-        
-        // In a real app, you would send this to your API
-        // For now, we'll simulate the API call
-        await this.simulateApiCall(formData);
-        
-        // Add employee to store
-        const employeeData = {
-          firstName: this.formData.firstName,
-          lastName: this.formData.lastName,
-          email: this.formData.email,
-          phone: this.formData.phone,
-          position: this.formData.position,
-          department: this.formData.department,
-          startDate: this.formData.startDate,
-          salary: this.formData.salary,
-          address: this.formData.address
-        };
-        
-        await this.addEmployee(employeeData);
-        
-        // Show success message
-        alert('Employee saved successfully!');
-        this.resetForm();
-        
-        // Navigate back to employee list
-        this.$router.push('/employee/list');
-      } catch (error) {
-        console.error('Error saving employee:', error);
-        alert('Error saving employee. Please try again.');
-      } finally {
-        this.isSubmitting = false;
-      }
-    },
-    simulateApiCall() {
-      // Simulate API call delay
-      return new Promise(resolve => setTimeout(resolve, 1000));
-    },
-    resetForm() {
-      this.formData = {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        position: '',
-        department: '',
-        startDate: '',
-        salary: '',
-        address: '',
-        resume: null,
-        contract: null,
-        resumePreview: '',
-        contractPreview: ''
-      };
-      this.errors = {};
-    }
-  }
-}
+  },
+};
 </script>
 
 <style scoped>
 .employee-form-container {
+  padding: 2rem;
+  max-width: 800px;
+  margin: 0 auto;
   width: 100%;
-  padding: 20px;
+  box-sizing: border-box;
 }
 
-.employee-form-content {
-  margin-top: 20px;
+.form-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.form-header h1 {
+  color: #4a148c;
+  font-size: clamp(1.8rem, 4vw, 2.2rem);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.form-header .subtitle {
+  color: #6c757d;
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.5;
 }
 
 .employee-form {
-  background-color: white;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
-}
-
-.form-row {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 20px;
+  background: white;
+  border-radius: 10px;
+  padding: 2rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(123, 44, 191, 0.2);
 }
 
 .form-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  margin-bottom: 1.5rem;
 }
 
-.form-group.full-width {
-  flex: 100%;
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #4a148c;
+  font-weight: 500;
 }
 
-label {
-  margin-bottom: 8px;
-  font-weight: bold;
-  color: #333;
+.form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(123, 44, 191, 0.3);
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background-color: rgba(123, 44, 191, 0.03);
 }
 
-input, select, textarea {
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 16px;
-  transition: border-color 0.3s ease;
-}
-
-input:focus, select:focus, textarea:focus {
+.form-control:focus {
   outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  border-color: #7b2cbf;
+  box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.1);
 }
 
-input.error, select.error, textarea.error {
-  border-color: #dc3545;
+.form-control::placeholder {
+  color: #adb5bd;
 }
 
-.error-message {
-  color: #dc3545;
-  font-size: 14px;
-  margin-top: 5px;
+select.form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%234a148c' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 12px;
+  padding-right: 2.5rem;
 }
 
-.form-actions {
-  display: flex;
-  justify-content: flex-start;
-  gap: 15px;
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid #eee;
-}
-
-.submit-button {
-  padding: 12px 30px;
-  background-color: #28a745;
+.submit-btn {
+  width: 100%;
+  padding: 0.75rem;
+  background: linear-gradient(90deg, #7b2cbf, #9d4edd);
   color: white;
   border: none;
-  border-radius: 4px;
-  font-weight: bold;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-size: 16px;
+  margin-top: 0.5rem;
 }
 
-.submit-button:hover:not(:disabled) {
-  background-color: #218838;
-  /* transform: translateY(-2px); */
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+.submit-btn:hover {
+  background: linear-gradient(90deg, #6a1b9a, #7b2cbf);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(123, 44, 191, 0.2);
 }
 
-.submit-button:disabled {
-  background-color: #6c757d;
-  cursor: not-allowed;
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .employee-form-container {
+    padding: 1.5rem;
+  }
+  
+  .employee-form {
+    padding: 1.5rem;
+  }
 }
 
-.reset-button {
-  padding: 12px 30px;
-  background-color: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 16px;
-}
-
-.reset-button:hover {
-  background-color: #5a6268;
-  /* transform: translateY(-2px); */
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-}
-
-.file-preview {
-  margin-top: 8px;
-  padding: 8px;
-  background-color: #f8f9fa;
-  border-radius: 4px;
-  font-size: 14px;
+@media (max-width: 480px) {
+  .employee-form-container {
+    padding: 1rem;
+  }
+  
+  .form-header {
+    text-align: left;
+    margin-bottom: 1.5rem;
+  }
+  
+  .form-control {
+    padding: 0.65rem 0.9rem;
+  }
 }
 </style>

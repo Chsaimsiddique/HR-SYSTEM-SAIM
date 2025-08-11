@@ -1,3 +1,4 @@
+<!-- Layout.vue (unchanged) -->
 <template>
   <div class="page-container">
     <nav-bar />
@@ -38,7 +39,6 @@ export default {
   align-items: flex-start;
 }
 
-/* NEW: Make sidebar fixed width and stick */
 .sidebar-fixed {
   position: sticky;
   top: 0;
@@ -51,7 +51,6 @@ export default {
   overflow-y: auto;
 }
 
-/* Adjust main content width accordingly */
 .main-content {
   flex: 1;
   padding: 20px;

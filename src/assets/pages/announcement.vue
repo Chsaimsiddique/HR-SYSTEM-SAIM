@@ -1,57 +1,69 @@
 <template>
   <Layout>
-    <div class="container mt-4">
-      <h2 class="text-center mb-4">Announcements</h2>
+    <div class="p-6">
+      <h2 class="text-2xl font-bold mb-4">Announcements</h2>
 
-      <div class="text-end mb-3">
-        <button class="btn btn-primary" @click="showCreate = !showCreate">
-          {{ showCreate ? 'Hide Form' : 'Create Announcement' }}
-        </button>
+      <!-- Create Form -->
+      <CreateAnnouncement @announcement-posted="handleNewAnnouncement" />
+
+      <!-- Announcement List -->
+      <div v-if="announcements.length" class="mt-6 space-y-4">
+        <div
+          v-for="announcement in announcements"
+          :key="announcement.id"
+          class="p-4 bg-gray-100 border rounded"
+        >
+          <h3 class="font-semibold text-lg">{{ announcement.title }}</h3>
+          <p class="text-sm text-gray-700">{{ announcement.message }}</p>
+          <p class="text-xs text-gray-500 mt-1">
+            Posted: {{ formatDate(announcement.created || announcement.date) }}
+          </p>
+        </div>
       </div>
-
-      <CreateAnnouncement
-        v-if="showCreate"
-        @announcement-posted="addAnnouncement"
-      />
-      <AnnouncementList :announcements="announcements" />
+      <div v-else class="mt-4 text-gray-500">No announcements yet.</div>
     </div>
   </Layout>
 </template>
 
 <script>
-import Layout from '@/components/Layout.vue'; 
-import CreateAnnouncement from '@/assets/pages/CreateAnnouncement.vue'; 
-import AnnouncementList from '@/assets/pages/AnnouncementList.vue';
+import Layout from '@/components/Layout.vue';
+import CreateAnnouncement from './CreateAnnouncement.vue';
+import { getAnnouncements } from '@/services/authService';
 
 export default {
-  name: "AnnouncementHere",
+  name: 'AnnouncementsHere',
   components: {
     Layout,
-    CreateAnnouncement,
-    AnnouncementList,
+    CreateAnnouncement
   },
   data() {
     return {
-      showCreate: false,
-      announcements: [
-        {
-          title: "Welcome",
-          message: "We welcome all new employees!",
-          date: "2025-08-01",
-        },
-        {
-          title: "Holiday Notice",
-          message: "Office will be closed on Independence Day.",
-          date: "2025-08-14",
-        },
-      ],
+      announcements: []
     };
   },
-  methods: {
-    addAnnouncement(newAnnouncement) {
-      this.announcements.unshift(newAnnouncement);
-      this.showCreate = false;
-    },
+  mounted() {
+    this.fetchAnnouncements();
   },
+  methods: {
+    async fetchAnnouncements() {
+      try {
+        const response = await getAnnouncements();
+        if (response?.data && Array.isArray(response.data)) {
+          this.announcements = response.data.reverse();
+        } else {
+          console.warn('No announcement data found');
+        }
+      } catch (error) {
+        console.error('Failed to load announcements:', error);
+      }
+    },
+    handleNewAnnouncement(newAnnouncement) {
+      this.announcements.unshift(newAnnouncement);
+    },
+    formatDate(dateStr) {
+      if (!dateStr) return 'N/A';
+      return new Date(dateStr).toLocaleString();
+    }
+  }
 };
 </script>
